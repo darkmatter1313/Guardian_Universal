@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111e">
+  <title>Guardian Universal | Allen &amp; Heath &amp; Behringer Monitor &amp; AI Engineer</title>
+  <link rel="icon" href="assets/guardian.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/guardian-shield.png">
+  <link rel="stylesheet" href="styles.css?v=1.7">
+  <link rel="stylesheet" href="universal-ui.css?v=1.7">
+</head>
+<body data-view="dashboard">
+  <div id="consolePickerOverlay" class="picker-overlay" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="picker-shell">
+      <div class="picker-head">
+        <div class="picker-brand">
+          <img src="assets/guardian-shield.png" alt="Guardian Universal logo">
+          <div>
+            <h2 id="pickerTitle">Choose Your Soundboard</h2>
+            <p>Guardian Universal automatically configures channel count, FX rack, protocol, and scene import for your console.</p>
+          </div>
+        </div>
+        <button id="pickerCloseBtn" type="button" class="text-button">Close</button>
+      </div>
+      <div class="picker-section-title with-logo"><img src="assets/logos/allen-heath.svg" alt="Allen &amp; Heath"><span>MIDI-over-TCP 51325 + USB-B MIDI NRPN</span></div>
+      <div id="pickerAhGrid" class="picker-grid"></div>
+      <div class="picker-section-title bh with-logo"><img src="assets/logos/behringer.svg" alt="Behringer"><span>OSC over UDP 10024 / 10023 / 2223</span></div>
+      <div id="pickerBhGrid" class="picker-grid"></div>
+      <div class="picker-actions">
+        <button id="pickerSimBtn" type="button" class="button">Start in Simulator</button>
+        <button id="pickerSelectBtn" type="button" class="button primary">Select &amp; Configure</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-logo" src="assets/guardian-shield.png" alt="Guardian Universal shield logo">
+        <div>
+          <h1>Guardian Universal</h1>
+          <p id="uBrandSub">Allen &amp; Heath + Behringer monitor &amp; AI engineer</p>
+        </div>
+        <div class="console-brand-pair" aria-label="Active console brand and series">
+          <img id="hdrBrandLogo" class="hdr-brand-logo" src="assets/logos/allen-heath.svg" alt="Allen &amp; Heath">
+          <img id="hdrSeriesLogo" class="hdr-series-logo" src="assets/logos/series-sq.svg" alt="SQ Series">
+        </div>
+      </div>
+      <div class="top-actions">
+        <nav class="view-tabs" aria-label="Application view">
+          <button id="dashboardView" class="view-tab active" type="button" aria-pressed="true">Live dashboard</button>
+          <button id="consoleView" class="view-tab" type="button" aria-pressed="false">Console &amp; AI</button>
+          <button id="setlistView" class="view-tab" type="button" aria-pressed="false">Setlist &amp; Scenes</button>
+          <button id="guideView" class="view-tab" type="button" aria-pressed="false">Connection Guide</button>
+          <button id="diagnosticsView" class="view-tab" type="button" aria-pressed="false">Diagnostics</button>
+        </nav>
+        <div class="system-state">
+          <button id="changeConsoleBtn" class="setup-button" type="button">Change Console</button>
+          <button id="openSetup" class="setup-button" type="button">Setup guide</button>
+          <span id="stateDot" class="state-dot"></span>
+          <span id="stateText">Standby</span>
+          <span class="sep">•</span>
+          <span id="clock">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="u-mode-bar" aria-label="Active console and AI mix mode">
+      <div class="u-group">
+        <span id="uConsoleBadge" class="u-label">Allen &amp; Heath SQ-6</span>
+        <span id="uConnStatus" class="u-pill">Offline</span>
+        <span id="uProtoBadge" class="u-pill" style="font-size:10px;">MIDI-TCP 51325</span>
+        <span id="uSceneBadge" class="u-pill u-scene-pill" title="Active console scene &amp; matched song">Scene 01 · Standby</span>
+      </div>
+      <div class="u-group">
+        <span class="u-label">Mix Mode</span>
+        <div class="u-seg" role="group" aria-label="AI mix mode">
+          <button id="mixMonitor" type="button" class="active">Monitor / Coach</button>
+          <button id="mixAssist" type="button">AI Assist</button>
+          <button id="mixAuto" type="button">AI Auto-Mix</button>
+        </div>
+        <button id="uOpenTab" type="button" class="button" style="min-height:28px;padding:0 10px;font-size:11px;">Open Console &amp; AI</button>
+        <button id="uStopAi" type="button" class="u-stop-btn">STOP AI</button>
+      </div>
+    </section>
+
+    <section class="control-strip dashboard-only" aria-label="Audio source controls">
+      <label class="field device-field">Input device<select id="deviceSelect" disabled><option>Click Start to grant input access</option></select></label>
+      <label class="field compact-field">Channels<select id="channelCount"><option value="auto">Auto</option><option value="2">2</option><option value="8" selected>8</option><option value="12">12</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="32">32</option><option value="48">48</option><option value="64">64</option></select></label>
+      <button id="startButton" class="button primary">Start monitoring</button>
+      <button id="demoButton" class="button">Run demo signal</button>
+      <button id="refreshButton" class="icon-button" title="Refresh input devices" aria-label="Refresh input devices">↻</button>
+    </section>
+
+    <section id="permissionNotice" class="notice dashboard-only" aria-live="polite">
+      <strong>Guardian Universal ready.</strong> Click <strong>Change Console</strong> to switch between any Allen &amp; Heath or Behringer mixer, or click <strong>Run demo signal</strong> to test live meters &amp; AI mixing.
+    </section>
+
+    <section class="status-row dashboard-only" aria-label="Monitor status">
+      <div><span class="label">SOURCE</span><strong id="sourceName">Not connected</strong></div>
+      <div><span class="label">STREAM</span><strong id="streamInfo">—</strong></div>
+      <div><span class="label">PEAK</span><strong id="masterPeak">— dBFS</strong></div>
+      <div><span class="label">WARNINGS</span><strong id="warningCount">0 active</strong></div>
+      <div class="headroom"><span class="label">HEADROOM</span><div class="headroom-track"><i id="headroomBar"></i></div><strong id="headroomValue">—</strong></div>
+    </section>
+
+    <section class="dashboard dashboard-only">
+      <article class="panel spectrum-panel">
+        <div class="panel-heading"><div><p class="eyebrow">REAL-TIME ANALYSIS</p><h2>Graphic EQ</h2></div><div class="legend"><span><i class="legend-swatch signal"></i>program level</span><span><i class="legend-swatch hot"></i>hot zone</span></div></div>
+        <div class="spectrum-wrap"><canvas id="spectrumCanvas" aria-label="Live 31-band graphic EQ display"></canvas></div>
+        <div class="eq-scale"><span>20</span><span>63</span><span>125</span><span>250</span><span>500</span><span>1k</span><span>2k</span><span>4k</span><span>8k</span><span>16k Hz</span></div>
+      </article>
+      <aside class="panel alert-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ATTENTION</p><h2>Engineer alerts</h2></div><button id="clearAlerts" class="text-button">Clear history</button></div>
+        <div id="activeAlert" class="active-alert good"><span class="alert-icon">✓</span><div><strong>Levels are within limits</strong><p>Watching enabled channels for sustained changes.</p></div></div>
+        <div id="alertList" class="alert-list" aria-live="polite"></div>
+      </aside>
+    </section>
+
+    <section class="meter-section dashboard-only">
+      <div class="section-heading"><div><p class="eyebrow">INPUTS</p><h2>Channel levels</h2></div><div class="meter-key"><span><i class="key safe"></i>nominal</span><span><i class="key caution"></i>hot</span><span><i class="key danger"></i>clip</span><span>Peak hold 2 s</span></div></div>
+      <div id="meters" class="meters" aria-label="Input channel meters"></div>
+    </section>
+
+    <section class="diagnostics-intro diagnostics-only">
+      <p class="eyebrow">UNIVERSAL DIAGNOSTICS</p>
+      <h2>Diagnostics, Scene Upload &amp; Calibration</h2>
+      <p>Console health, multi-file console bundle / show folder / Reaper import, MMCSB coaching, room SPL calibration, and alert thresholds.</p>
+    </section>
+
+    <section class="correction-panel diagnostics-only">
+      <div class="correction-heading">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><div><p class="eyebrow">ACTIVE CONSOLE</p><h2>Connection &amp; Sync Status</h2></div><img id="diagBrandLogo" class="panel-brand-logo" src="assets/logos/allen-heath.svg" alt=""><img id="diagSeriesLogo" class="panel-series-logo" src="assets/logos/series-sq.svg" alt=""></div>
+        <div class="u-group"><div id="diagControlStatus" class="midi-status">Offline</div><button id="diagOpenConsole" type="button" class="button primary" style="min-height:32px;padding:0 12px;font-size:12px;">Open Console &amp; AI</button></div>
+      </div>
+      <div class="diag-stat-strip">
+        <div><span class="label">CONSOLE</span><strong id="diagConsole">Allen &amp; Heath SQ-6</strong></div>
+        <div><span class="label">PROTOCOL / PORT</span><strong id="diagPort">MIDI-TCP 51325</strong></div>
+        <div><span class="label">STATUS</span><strong id="diagTransport">Standby</strong></div>
+        <div><span class="label">LAST SYNC</span><strong id="diagSync">Never</strong></div>
+      </div>
+    </section>
+
+    <section class="show-import-panel diagnostics-only">
+      <div class="show-import-heading">
+        <div><p class="eyebrow">CONSOLE CONFIG, SCENES, FX &amp; SAFEGUARDS</p><h2>Console Bundle, Show Folder &amp; Reaper <code>.rpp</code> Import</h2></div>
+        <span id="showImportState" class="show-import-state">No file loaded</span>
+      </div>
+      <div id="uAcceptedFormats" class="u-format-strip" aria-label="Accepted file formats"></div>
+      <p id="uImportHint" class="u-import-hint">Select your console files or show folder to load channel names, DSP, FX, libraries, scenes, and safeguards.</p>
+      <div class="show-actions" style="margin-top:12px;">
+        <label class="button primary file-button"><span id="uBundleBtnLabel">Upload Console Files</span><input id="uBundleFilesInput" type="file" multiple accept=".scn,.shw,.chn,.fxp,.fx,.snp,.cue,.rou,.sft,.snap,.chan,.lib,.dat,.xml,.csv,.txt,.json,.rpp"></label>
+        <label class="button file-button">Choose Show Folder<input id="uBundleFolderInput" type="file" webkitdirectory multiple></label>
+        <label class="button file-button">Import Reaper .rpp<input id="rppFileInput" type="file" accept=".rpp,.RPP,text/plain"></label>
+        <button id="clearShowImport" class="button" type="button">Clear</button>
+      </div>
+      <div class="u-import-switches">
+        <label class="switch-row"><input id="uPushLive" type="checkbox"> Push imported settings to live console when connected (off = safe read-only)</label>
+        <label class="switch-row"><input id="uApplySafes" type="checkbox" checked> Apply recall-safes as AI Channel Locks</label>
+      </div>
+      <div id="showImportResults" class="show-import-results diag-5-stats" aria-live="polite">
+        <div><span class="label">SOURCE</span><strong>—</strong></div>
+        <div><span class="label">CHANNELS</span><strong>—</strong></div>
+        <div><span class="label">DSP / FX LOADED</span><strong>Awaiting file</strong></div>
+        <div><span class="label">SCENES &amp; LIBRARIES</span><strong>—</strong></div>
+        <div><span class="label">SAFEGUARDS</span><strong>—</strong></div>
+      </div>
+      <div id="uSceneSwitchRow" class="u-scene-switcher u-hidden">
+        <label for="uActiveSceneSelect">Active Scene</label>
+        <select id="uActiveSceneSelect"></select>
+      </div>
+      <div id="uPreviewTabs" class="u-preview-tabs u-hidden" role="tablist" aria-label="Imported data categories"></div>
+      <div id="channelProfileList" class="channel-profile-list">No console files, show folder, or session loaded.</div>
+      <p id="uBinaryNotice" class="u-binary-note u-hidden"></p>
+    </section>
+
+    <section class="mix-coach diagnostics-only">
+      <div class="coach-heading"><div><p class="eyebrow">ENGINEER ASSIST (MMCSB)</p><h2>Live mix coaching</h2><p id="profileHint">Use meter data alongside listening to protect headroom, intelligibility, and feedback margin.</p></div>
+        <label class="field profile-field">Mix focus<select id="mixProfile"><option value="speech">Speech / sermon</option><option value="music" selected>Live music</option><option value="hybrid">Hybrid service</option></select></label>
+      </div>
+      <div class="coach-grid">
+        <article id="coachGain" class="coach-card"><span class="coach-state">CHECKING</span><h3>Gain structure</h3><p>Waiting for a live input stream.</p></article>
+        <article id="coachLow" class="coach-card"><span class="coach-state">WATCH</span><h3>Low-frequency buildup</h3><p>Watching 20–100 Hz against the midrange.</p></article>
+        <article id="coachFeedback" class="coach-card"><span class="coach-state">WATCH</span><h3>Feedback risk</h3><p>Watching for persistent, narrow spectral peaks.</p></article>
+      </div>
+    </section>
+
+    <section class="room-panel" aria-label="Room sound level monitor">
+      <div class="room-heading"><div><p class="eyebrow">AUDIENCE AREA</p><h2>Room monitor</h2><p>Use a separate USB measurement microphone at FOH/audience height. Calibrate beside a trusted SPL meter before treating values as dB SPL.</p></div><div id="roomState" class="room-state">Not monitoring</div></div>
+      <div class="room-grid">
+        <div class="room-reading"><span class="label">LIVE LEVEL</span><strong id="roomDb">—</strong><span id="roomUnit">dBFS</span><div class="room-bar"><i id="roomBar"></i></div><p id="roomCalibration">Uncalibrated: showing microphone dBFS only.</p></div>
+        <div class="room-stat"><span class="label">60-SECOND LEQ</span><strong id="roomLeq">—</strong><small>Rolling energy average</small></div>
+        <div class="room-stat"><span class="label">60-SECOND PEAK</span><strong id="roomPeak">—</strong><small>Peak observed in the window</small></div>
+        <div class="room-controls"><label class="field">Room microphone<select id="roomDevice" disabled><option>Enable an input first</option></select></label><div class="room-actions"><button id="startRoom" class="button">Start room monitor</button><button id="calibrateRoom" class="button" disabled>Calibrate</button></div><label class="field room-threshold">Advisory threshold <output id="roomThresholdOutput">95 dB SPL</output><input id="roomThreshold" type="range" min="75" max="110" value="95"></label></div>
+      </div>
+    </section>
+
+    <section class="settings diagnostics-only">
+      <div><p class="eyebrow">GUARDRAILS</p><h2>Warning thresholds</h2></div>
+      <label class="field">Clip at <output id="clipOutput">-1 dBFS</output><input id="clipThreshold" type="range" min="-12" max="0" value="-1"></label>
+      <label class="field">Hot above <output id="hotOutput">-6 dBFS</output><input id="hotThreshold" type="range" min="-24" max="-2" value="-6"></label>
+      <label class="field">Quiet below <output id="quietOutput">-55 dBFS</output><input id="quietThreshold" type="range" min="-80" max="-25" value="-55"></label>
+      <p class="settings-note">Quiet alerts only apply to channels marked <strong>Expected</strong>.</p>
+    </section>
+
+    <section class="u-panel console-view-only" aria-label="Universal Console Control and AI Audio Engineer">
+      <div class="u-panel-head">
+        <div>
+          <p id="uPanelEyebrow" class="eyebrow">ALLEN &amp; HEATH • MIDI-TCP 51325</p>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h2 id="uPanelTitle">Console Controls &amp; AI Engineer</h2><img id="panelBrandLogo" class="panel-brand-logo" src="assets/logos/allen-heath.svg" alt=""><img id="panelSeriesLogo" class="panel-series-logo" src="assets/logos/series-sq.svg" alt=""></div>
+          <p>Full channel strip control, FX rack, snapshots, per-channel AI locks, and 78-page MMCSB Mix Guide.</p>
+        </div>
+        <div class="u-group">
+          <button id="uSaveSnap" type="button" class="button">Save Snapshot</button>
+          <select id="uSnapshotSelect" aria-label="Saved snapshots" style="min-height:36px;max-width:200px;"><option value="">No snapshots saved</option></select>
+          <button id="uRevertSnap" type="button" class="button">Revert Snapshot</button>
+        </div>
+      </div>
+
+      <div class="u-conn-row">
+        <label class="field" style="min-width:190px;">Console IP Address<input id="uIpInput" type="text" placeholder="192.168.1.50"></label>
+        <button id="uDiscoverBtn" type="button" class="button">Discover (UDP)</button>
+        <button id="uConnectLiveBtn" type="button" class="button primary">Connect Live</button>
+        <button id="uConnectSimBtn" type="button" class="button">Connect Simulator</button>
+      </div>
+      <div id="uMsg" style="font-size:12px;color:#9eddf0;margin-bottom:10px;">Select your console via <strong>Change Console</strong> or click <strong>Connect Simulator</strong> to test safely.</div>
+
+      <div class="u-grid-2">
+        <div class="u-card">
+          <h3><span>Channel Strip Selector</span><span id="uStripSourceBadge" class="u-pill" style="font-size:10px;">Default</span></h3>
+          <div id="uChannelGrid" class="u-ch-grid"></div>
+        </div>
+        <div class="u-card">
+          <h3><span>Main LR &amp; AI Assist Queue</span></h3>
+          <div id="uLrBox"></div>
+          <div style="margin-top:10px;border-top:1px solid rgba(125,181,220,.14);padding-top:8px;">
+            <strong style="font-size:11px;color:#9eddf0;display:block;margin-bottom:6px;">AI Assist Suggestions</strong>
+            <div id="uAssistList"><p style="font-size:11.5px;color:#8db1c7;margin:0;">Switch to AI Assist to review proposed changes.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="uChannelEditor" class="u-card" style="margin-top:10px;"></div>
+      <h3 id="uFxHeading" style="margin:12px 0 4px;font-size:13px;color:#eaf5ff;">FX Rack</h3>
+      <div id="uFxRack" class="u-grid-fx"></div>
+
+      <div class="u-card" style="margin-top:10px;">
+        <h3><span>AI Engineer Action Log</span><span style="font-size:10px;color:#8db1c7;">Plain-English audit with MMCSB page citations</span></h3>
+        <div id="uAiLog" class="u-log"><div class="u-log-entry">No AI actions yet.</div></div>
+      </div>
+
+      <div class="u-card" style="margin-top:10px;">
+        <h3><span>MMCSB Mix Guide / Ask AI</span><span style="font-size:10px;color:#7eeef3;">Local-first • 78 pages</span></h3>
+        <div class="kb-controls">
+          <input id="kbSearchInput" type="text" placeholder="Ask about a problem or instrument (muddy vocals, kick bass clash, gate, reverb)...">
+          <select id="kbRoleSelect"><option value="">All Roles</option><option value="vocal">Vocal</option><option value="speech">Speech / Mic</option><option value="kick">Kick</option><option value="snare">Snare</option><option value="bass">Bass</option><option value="acoustic">Acoustic Gtr</option><option value="electric">Electric Gtr</option><option value="keys">Keys / Pad</option><option value="tom">Toms</option><option value="overhead">Overheads / Hat</option><option value="track">Tracks</option></select>
+        </div>
+        <div id="kbChipRow" class="kb-chips"></div>
+        <div id="kbResults" class="kb-results"></div>
+      </div>
+
+      <p id="uScopeNote" class="u-note"></p>
+    </section>
+
+    <section class="u-panel setlist-view-only" aria-label="Show Setlist, Real-Time Scene Tracking, Recall Filters, and BPM FX Calculator">
+      <div class="u-panel-head">
+        <div>
+          <p class="eyebrow">REAL-TIME SHOW CONTROL &amp; IEM SAFEGUARDS</p>
+          <h2>Setlist, Scene Tracker, Recall Filters &amp; BPM FX Calculator</h2>
+          <p>Plan today's service/show, track live console scene recalls, protect IEM/48V/patching with hard Recall Filters, and compute tempo- &amp; room-matched FX.</p>
+        </div>
+        <div class="u-group">
+          <span id="slDirtyPill" class="u-pill ok">Saved</span>
+          <button id="slPrevSongBtn" type="button" class="button">Prev Song</button>
+          <button id="slNextSongBtn" type="button" class="button">Next Song</button>
+          <button id="slSaveSceneBtn" type="button" class="button primary">Save Current to Scene</button>
+        </div>
+      </div>
+
+      <div class="sl-tracker-bar">
+        <div><span class="label">CURRENT BOARD SCENE</span><strong id="slCurrentScene">Scene 01 · Scene 01</strong></div>
+        <div><span class="label">MATCHED SETLIST SONG</span><strong id="slMatchedSong">No matching song</strong></div>
+        <div><span class="label">TRACKING SOURCE</span><strong id="slTrackSource">Init</strong></div>
+        <div class="sl-sim-actions">
+          <input id="slSimSceneNum" type="number" min="1" max="128" value="2" aria-label="Simulate scene number" style="width:62px;min-height:32px;padding:0 8px;border-radius:6px;border:1px solid rgba(125,181,220,.3);background:#0f1928;color:#f0f6fc;">
+          <button id="slSimChangeBtn" type="button" class="button" style="min-height:32px;padding:0 10px;font-size:11.5px;">Simulate Board Scene Change</button>
+        </div>
+      </div>
+      <p class="u-note" style="margin-top:8px;"><strong>Real-time tracking note:</strong> Behringer X-Air (<code>/-snap/index</code>), X32 (<code>/-show/prepos/current</code>), and WING (<code>/snap/index</code>) are polled over OSC UDP. Allen &amp; Heath consoles listen for MIDI Program Change (<code>0xC0</code>) over TCP <code>51325</code> / Web MIDI — note that not every A&amp;H model broadcasts PC messages for front-panel recalls, so manual/simulator sync is always available.</p>
+
+      <div class="sl-grid-2" style="margin-top:12px;">
+        <div class="u-card">
+          <h3>
+            <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">Show / Service Setlist <input id="slTitleInput" type="text" value="Today's Service / Show" aria-label="Setlist title" style="min-height:28px;padding:0 8px;font-size:12px;border-radius:6px;border:1px solid rgba(125,181,220,.28);background:#0f1928;color:#f0f6fc;"></span>
+            <span class="u-group">
+              <button id="slAddSongBtn" type="button" class="button primary" style="min-height:28px;padding:0 10px;font-size:11px;">+ Add Song</button>
+              <button id="slSaveSetlistBtn" type="button" class="button" style="min-height:28px;padding:0 10px;font-size:11px;">Save Setlist</button>
+            </span>
+          </h3>
+          <div id="slSongList" class="sl-song-list"></div>
+        </div>
+
+        <div class="u-card">
+          <h3><span>BPM + Room-Size FX Calculator</span><span class="kb-cite">MMCSB p.11–12, p.30, p.34–35</span></h3>
+          <div class="sl-fx-controls">
+            <label class="field">BPM (40–220)<input id="fxBpmInput" type="number" min="40" max="220" value="72"></label>
+            <button id="fxTapTempoBtn" type="button" class="button" style="align-self:flex-end;min-height:36px;">Tap Tempo</button>
+            <label class="field" style="flex:1;min-width:170px;">Room Size
+              <select id="fxRoomSelect">
+                <option value="small_dead">Small / Dead Room</option>
+                <option value="medium_sanctuary" selected>Medium Sanctuary</option>
+                <option value="large_hall">Large Hall / Arena</option>
+                <option value="reflective_wet">Reflective / Hard-Surface Room</option>
+              </select>
+            </label>
+          </div>
+          <div id="fxCalcOutput" class="sl-fx-output"></div>
+          <div class="u-group" style="margin-top:10px;">
+            <button id="fxSaveToSceneBtn" type="button" class="button" style="min-height:32px;font-size:11.5px;">Save FX to Scene</button>
+            <button id="fxApplyToBoardBtn" type="button" class="button primary" style="min-height:32px;font-size:11.5px;">Apply FX to Board</button>
+            <span id="fxStatusMsg" style="font-size:11px;color:#9eddf0;"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="u-card" style="margin-top:12px;">
+        <h3><span>Recall Filter / IEM Safeguard Matrix</span><span class="u-pill ok" style="font-size:10px;">Hard-enforced in backend</span></h3>
+        <p style="margin:0 0 8px;font-size:11.5px;color:#9cb6c8;">Checked items are strictly blocked from AI Auto-Mix, AI Assist, Setlist Scene Recalls, and FX Apply so musician in-ear mixes, +48V phantom power, and patching are never disturbed.</p>
+        <div id="rfCategoryGrid" class="rf-cat-grid"></div>
+        <h4 style="margin:12px 0 6px;font-size:11.5px;color:#fde68a;letter-spacing:.06em;text-transform:uppercase;">Per-Channel Recall Safe / IEM Lock</h4>
+        <div id="rfChannelGrid" class="rf-ch-grid"></div>
+      </div>
+
+      <div class="u-card" style="margin-top:12px;">
+        <h3><span>Live Scene Activity Feed</span><span style="font-size:10px;color:#8db1c7;">Tracks recalls, board switches, saves &amp; blocked writes</span></h3>
+        <div id="slActivityFeed" class="u-log"><div class="u-log-entry">No scene activity yet.</div></div>
+      </div>
+    </section>
+
+    <section class="u-panel guide-view-only" aria-label="Dynamic Console Connection Guide and Wiring Diagram">
+      <div class="u-panel-head">
+        <div>
+          <p class="eyebrow">OFFLINE WIRING &amp; CABLE CHECKLIST • NO DANTE REQUIRED</p>
+          <h2 id="cgTitle">Connection Guide — Allen &amp; Heath SQ-6</h2>
+          <p id="cgSubtitle">Tailored two-cable hookup diagram, exact port/IP hint, and audio interface guidance for your selected console.</p>
+        </div>
+        <div class="u-group">
+          <label class="field" style="flex-direction:row;align-items:center;gap:8px;min-width:240px;">
+            <span style="font-size:11px;color:#9eddf0;white-space:nowrap;">Preview Console</span>
+            <select id="cgConsoleSelect" aria-label="Select console to preview wiring guide" style="min-height:34px;flex:1;"></select>
+          </label>
+        </div>
+      </div>
+
+      <div id="cgDiagramWrap" class="cg-diagram-wrap" aria-label="Dynamic console wiring diagram"></div>
+
+      <div class="cg-cards-grid" style="margin-top:12px;">
+        <div class="u-card">
+          <h3><span>Quick IP, Port &amp; Audio Card</span><span id="cgDanteBadge" class="u-pill ok" style="font-size:10px;">No Dante Card Needed</span></h3>
+          <div id="cgMetaGrid" class="cg-meta-grid"></div>
+        </div>
+        <div class="u-card">
+          <h3><span>3-Step Physical Hookup Checklist</span><span id="cgAudioBadge" class="u-pill" style="font-size:10px;">USB-B Audio</span></h3>
+          <ol id="cgChecklist" class="cg-checklist"></ol>
+        </div>
+      </div>
+
+      <div id="cgFallbackNote" class="cg-fallback-note u-hidden"></div>
+      <p class="u-note" style="margin-top:10px;"><strong>No Dante card required:</strong> Guardian Universal works directly over standard Ethernet/Wi-Fi for console control and scenes, plus built-in USB-B multitrack audio (or a standard 2-channel USB audio interface on consoles without multitrack USB-B). All diagrams and console logos are bundled 100% offline.</p>
+    </section>
+  </main>
+
+  <dialog id="setupDialog" class="setup-dialog" aria-labelledby="setupTitle">
+    <form method="dialog" class="setup-shell">
+      <header class="setup-header"><div><p class="eyebrow">GUARDIAN UNIVERSAL</p><h2 id="setupTitle">Universal Setup Guide</h2></div><button id="closeSetup" class="text-button" value="cancel">Close</button></header>
+      <p style="font-size:13px;color:#cde1ee;margin:10px 0;">1. Click <strong>Change Console</strong> to pick any Allen &amp; Heath or Behringer soundboard.<br>2. For live audio meters, connect USB-B and select your console's USB driver.<br>3. For control &amp; AI mixing, connect on the same LAN (TCP <code>51325</code> for A&amp;H; UDP <code>10024</code> X-Air / <code>10023</code> X32 / <code>2223</code> WING).<br>4. Upload your console files, show folder, or Reaper <code>.rpp</code> in <strong>Diagnostics</strong> to populate channel names, DSP, FX, libraries, scenes, and safeguards.</p>
+      <footer class="setup-footer"><button id="setupBack" class="button" type="button" disabled>Back</button><span id="setupCount">Quick Guide</span><button id="setupNext" class="button primary" type="submit">Done</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="calibrationDialog" class="calibration-dialog" aria-labelledby="calibrationTitle">
+    <form method="dialog" class="calibration-shell"><h2 id="calibrationTitle">Calibrate room monitor</h2><label class="field">Reference reading (dB SPL)<input id="referenceSpl" type="number" min="40" max="120" value="75"></label><p id="calibrationRaw" class="setup-tip">Current microphone level: —</p><div class="dialog-actions"><button class="button" value="cancel">Cancel</button><button id="saveCalibration" class="button primary" type="button">Save calibration</button></div></form>
+  </dialog>
+
+  <script src="app.js?v=1.7"></script>
+  <script src="universal-ui.js?v=1.7"></script>
+</body>
+</html>

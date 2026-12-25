@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 44" role="img" aria-label="Behringer">
+  <path d="M18 8 L33 34 L3 34 Z" fill="#f5b800"/>
+  <circle cx="18" cy="24" r="5" fill="#0b1523"/>
+  <path d="M14 27 Q18 22 22 27" fill="none" stroke="#f5b800" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="42" y="30" fill="#f3f8fc" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="0.4">behringer</text>
+</svg>

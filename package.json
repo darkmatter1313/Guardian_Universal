@@ -1,0 +1,73 @@
+{
+  "name": "guardian-universal",
+  "version": "1.8.0",
+  "description": "Universal live sound console monitor, MMCSB coaching, and AI audio engineer for Allen & Heath and Behringer digital mixers.",
+  "main": "electron-main.cjs",
+  "author": "Guardian Universal <support@guardianuniversal.local>",
+  "homepage": "https://github.com/darkmatter1313/Guardian-Universal",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check electron-main.cjs && node --check universal-backend.cjs && node --check app.js && node --check universal-ui.js",
+    "build": "electron-builder -p never",
+    "build:win": "electron-builder --win nsis --x64 -p never",
+    "build:linux": "electron-builder --linux AppImage deb -p never",
+    "build:all": "electron-builder --win nsis --linux AppImage deb -p never"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.7.0"
+  },
+  "build": {
+    "appId": "com.guardian.universal",
+    "productName": "Guardian Universal",
+    "artifactName": "Guardian-Universal-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "app.js",
+      "universal-ui.js",
+      "styles.css",
+      "universal-ui.css",
+      "console_profiles.json",
+      "knowledge_base.json",
+      "electron-main.cjs",
+      "universal-backend.cjs",
+      "assets/**/*",
+      "!**/__pycache__/**",
+      "!**/*.pyc"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/guardian.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Guardian Universal",
+      "perMachine": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "AudioVideo",
+      "icon": "assets/guardian-shield.png"
+    }
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "meta": {
+    "title": "Mastering.com Mixing & Mastering Cheat Sheet Binder",
+    "sourceFile": "MMCSB_DIGITAL_11.06.26.pdf",
+    "totalPages": 78,
+    "edition": "Local-First X-Air X18 / XR18 Knowledge Base v2.3"
+  },
+  "gainStaging": {
+    "peakTargetDb": -5,
+    "vuCalibrationDbfs": -18,
+    "headroomBusTargetDb": 6,
+    "limiterCeilingDbfs": -1.0,
+    "limiterGrRangeDb": [2, 4],
+    "summary": "Peak kick & snare around -5 dBFS at the loudest section; keep kick + bass around 0 VU (-18 dBFS calibrated). Leave 5-6 dB mix-bus headroom and limit peaks gently (2-4 dB GR, ceiling -1.0 to -0.3 dBFS).",
+    "citations": ["MMCSB p.40", "MMCSB p.51", "MMCSB p.52", "MMCSB p.77"]
+  },
+  "foundationFirst": {
+    "elements": ["kick", "snare", "bass"],
+    "vocalVsSnareDb": { "tucked": -2, "upFront": 2 },
+    "principles": [
+      "Mute everything except kick, snare, and bass first. Peaks set the front (-5 dBFS); low end sets the back (0 VU calibrated to -18 dBFS). (MMCSB p.52)",
+      "Fix problems with volume & panning before reaching for plugins. Place vocal roughly -2 dB below snare for a tucked band feel, or +2 dB above snare for up-front lead. (MMCSB p.55)",
+      "Anchor kick, bass, and lead vocal in mono center; widen supporting guitars, keys, and backing vocals. (MMCSB p.55, p.57)",
+      "Solve consistent problems (rumble, masking, tonal imbalance) before momentary problems (sibilance, single resonances). If an EQ move needs more than +/-6 dB, check the source/production first. (MMCSB p.56)"
+    ]
+  },
+  "frequencyBands": [
+    { "range": "20-50 Hz", "label": "Sub Bass", "tooMuch": "Boomy, Rumble", "balanced": "Bottom, Weight", "tooLittle": "Weak", "page": "p.7" },
+    { "range": "50-100 Hz", "label": "Bass", "tooMuch": "Boomy, Muddy", "balanced": "Punch, Warm", "tooLittle": "Thin", "page": "p.7" },
+    { "range": "100-250 Hz", "label": "Low Mids", "tooMuch": "Muddy, Boxy, Honky", "balanced": "Warm, Full", "tooLittle": "Hollow, Thin", "page": "p.7" },
+    { "range": "250 Hz-1 kHz", "label": "Mids", "tooMuch": "Boxy, Tinny, Nasally", "balanced": "Present, Definition", "tooLittle": "Hollow, Muffled", "page": "p.7" },
+    { "range": "1-5 kHz", "label": "Upper Mids", "tooMuch": "Harsh, Fatiguing, Too Present", "balanced": "Edge, Clear, Present", "tooLittle": "Dull, Muffled, Distant", "page": "p.7" },
+    { "range": "5-20 kHz", "label": "Highs", "tooMuch": "Sibilance, Brittle, Piercing", "balanced": "Air, Bright, Sheen", "tooLittle": "Dark, Dull, Distant", "page": "p.7" }
+  ],
+  "roles": {
+    "vocal": {
+      "label": "Lead / Backing Vocal",
+      "characteristics": "Body, Nasal, Head, Air (MMCSB p.8)",
+      "hpfHz": 100,
+      "hpfOn": true,
+      "eqCutHz": 250,
+      "eqCutNote": "Subtle low-mid cut 200-400 Hz for mud (p.57); sweep/notch 5-10 kHz for harshness/sibilance (p.57).",
+      "eqBoostNote": "Wide high shelf for air only after problems are solved (p.58).",
+      "compStyle": "Smooth/controlled: tame phrase swings, slow attack for presence or fast+slow serial for uneven singers (p.10, p.56).",
+      "fxDefault": "Short Plate/Room (0.5-1.5 s decay, 40-80 ms pre-delay) for forward dimension (p.30); HPF reverb 150-600 Hz, LPF 5-8 kHz (p.12).",
+      "page": "p.8, p.12, p.30, p.56, p.57"
+    },
+    "speech": {
+      "label": "Speech / Pastor Mic",
+      "characteristics": "Intelligibility first; Body, Nasal, Head (MMCSB p.8)",
+      "hpfHz": 120,
+      "hpfOn": true,
+      "eqCutHz": 280,
+      "eqCutNote": "Cut 200-400 Hz mud; keep narrow cuts for ringing room resonances (p.21, p.56).",
+      "compStyle": "Controlled fast-medium attack to even out quiet-to-loud speaking dynamics (p.10, p.56).",
+      "fxDefault": "Dry (0% reverb/delay send) for maximum speech intelligibility (p.31: 'Does it actually need reverb?').",
+      "page": "p.8, p.21, p.31, p.56"
+    },
+    "kick": {
+      "label": "Kick Drum",
+      "characteristics": "Woof, Honk, Beater Click (MMCSB p.8)",
+      "hpfHz": 35,
+      "hpfOn": false,
+      "eqCutHz": 350,
+      "eqCutNote": "Cut 300-400 Hz for mud; boost 40-60 Hz for impact (p.57). Target -5 dBFS peak (p.51-53).",
+      "compStyle": "Slow attack (10-50 ms) to keep punchy beater transient; fast release for energy (p.10, p.26).",
+      "fxDefault": "Dry in live rooms; optional gate with fast release to tighten bleed (p.44, p.57).",
+      "page": "p.8, p.10, p.51, p.53, p.57"
+    },
+    "snare": {
+      "label": "Snare Drum",
+      "characteristics": "Punch, Ring, Crack, Rail (MMCSB p.8)",
+      "hpfHz": 85,
+      "hpfOn": true,
+      "eqCutHz": 600,
+      "eqCutNote": "Dip 500-800 Hz for boxiness; boost 150-300 Hz for body if thin; carve 2-4 kHz slightly if competing with vocal (p.21, p.57).",
+      "compStyle": "Slow attack lets crack through; target -5 dBFS peak (p.10, p.53).",
+      "fxDefault": "Short Plate or Room (0.5-1.5 s) for extra dimension (p.57, p.59).",
+      "page": "p.8, p.21, p.53, p.57, p.59"
+    },
+    "bass": {
+      "label": "Bass Guitar / DI",
+      "characteristics": "Sub, Body, Sludge, Growl, Fuzz (MMCSB p.8)",
+      "hpfHz": 40,
+      "hpfOn": false,
+      "eqCutHz": 220,
+      "eqCutNote": "Cut muddy low-mids 150-300 Hz that eat VU headroom without adding useful weight (p.53). Keep centered in mono (p.57).",
+      "compStyle": "Controlled dynamics to keep low end consistent against kick (p.53, p.57).",
+      "fxDefault": "Dry (no reverb on low end to keep foundation tight).",
+      "page": "p.8, p.53, p.57"
+    },
+    "acoustic": {
+      "label": "Acoustic Guitar",
+      "characteristics": "Body, Mud, Edge, Bite (MMCSB p.8)",
+      "hpfHz": 100,
+      "hpfOn": true,
+      "eqCutHz": 250,
+      "eqCutNote": "High-pass below 100 Hz; carve 2-4 kHz to make space for lead vocal (p.21).",
+      "compStyle": "Moderate transparent compression to smooth strum peaks (p.10).",
+      "fxDefault": "Light Room or Plate (p.59).",
+      "page": "p.8, p.21, p.59"
+    },
+    "electric": {
+      "label": "Electric Guitar",
+      "characteristics": "Body, Mud, Edge, Bite (MMCSB p.8)",
+      "hpfHz": 100,
+      "hpfOn": true,
+      "eqCutHz": 250,
+      "eqCutNote": "HPF below 100 Hz; carve 1-3 kHz mids and pan left/right to stop vocal masking (p.21, p.57).",
+      "compStyle": "Light or bypassed if amp is already compressed (p.56).",
+      "fxDefault": "Short Room/Plate or synced 1/8-1/4 delay (20-40% feedback, high-cut 6-8 kHz) (p.34, p.59).",
+      "page": "p.8, p.21, p.34, p.57, p.59"
+    },
+    "keys": {
+      "label": "Piano / Keys / Pads",
+      "characteristics": "Boom, Papery, Pierce, Sparkle (MMCSB p.8)",
+      "hpfHz": 90,
+      "hpfOn": true,
+      "eqCutHz": 260,
+      "eqCutNote": "High-pass below 90-100 Hz when bass is active; cut 250 Hz buildup so kick/bass breathe (p.21).",
+      "compStyle": "Gentle glue compression if dynamic piano peaks poke through.",
+      "fxDefault": "Shared Room or Hall with 150-600 Hz HPF on reverb return (p.12, p.59).",
+      "page": "p.8, p.12, p.21, p.59"
+    },
+    "tom": {
+      "label": "Toms",
+      "characteristics": "Thump, Boxy, Thwack (MMCSB p.8)",
+      "hpfHz": 70,
+      "hpfOn": true,
+      "eqCutHz": 400,
+      "eqCutNote": "Trim boxy low-mids around 300-500 Hz.",
+      "compStyle": "Slow attack for stick thwack, medium release.",
+      "fxDefault": "Use Noise Gate with hold time to prevent chatter (p.44); shared drum Room reverb (p.59).",
+      "page": "p.8, p.44, p.59"
+    },
+    "overhead": {
+      "label": "Overheads / Cymbals",
+      "characteristics": "Body, Bite, Splash, Sheen (MMCSB p.8)",
+      "hpfHz": 250,
+      "hpfOn": true,
+      "eqCutHz": 350,
+      "eqCutNote": "High-pass supporting cymbals so kick & bass keep the low end (p.21, p.56).",
+      "compStyle": "Very light glue or off.",
+      "fxDefault": "Usually dry — overhead room bleed supplies natural space (p.59).",
+      "page": "p.8, p.21, p.56, p.59"
+    },
+    "track": {
+      "label": "Backing Tracks / Aux",
+      "characteristics": "Pre-mixed stereo bed; leave center clear for lead vocal (MMCSB p.55, p.57)",
+      "hpfHz": 60,
+      "hpfOn": false,
+      "eqCutHz": 2000,
+      "eqCutNote": "Gentle 1-3 kHz dip if masking live vocals; mute/filter unnecessary layers (p.57).",
+      "compStyle": "None needed (already mastered).",
+      "fxDefault": "Dry (p.59: parts with reverb baked in need none).",
+      "page": "p.55, p.57, p.59"
+    }
+  },
+  "guides": [
+    {
+      "id": "muddy-boxy",
+      "topic": "Muddy / Boxy",
+      "tags": ["muddy", "boxy", "boomy", "low mids", "eq", "rumble", "clutter"],
+      "symptom": "Mix sounds thick, cloudy, boomy, or lacks definition as more channels come up.",
+      "x18Action": "Engage HPF below 100 Hz on vocals/guitars/keys/overhead mics. Cut 200-400 Hz on vocals & competing tracks, 300-400 Hz on kick, 500-800 Hz on snare, and 150-300 Hz on bass (which adds mud to VU without real weight).",
+      "citation": "MMCSB p.7, p.21, p.53, p.56, p.57"
+    },
+    {
+      "id": "harsh-sibilant",
+      "topic": "Harsh / Sibilant",
+      "tags": ["harsh", "sibilant", "sibilance", "piercing", "bright", "brittle", "vocal", "deess"],
+      "symptom": "'S'/'T' sounds or upper mids pierce ears and cause listener fatigue.",
+      "x18Action": "Use a narrow EQ sweep (+10 dB, Q 1.5) to locate the nasty resonance, then cut narrowly. For vocals, dip 5-10 kHz (or insert X18 FX DeEsser) and tame above 8 kHz gently so speech never lisps.",
+      "citation": "MMCSB p.7, p.9, p.21, p.56, p.57"
+    },
+    {
+      "id": "lead-vocal",
+      "topic": "Lead Vocal",
+      "tags": ["vocal", "lead", "vox", "singing", "dry", "buried", "clarity", "speech"],
+      "symptom": "Vocal disappears behind the band, sounds uneven, or feels dry/disconnected.",
+      "x18Action": "Place vocal ~2 dB above snare transient for up-front lead (or -2 dB tucked). HPF ~100 Hz, cut 200-400 Hz mud, tame peaks with smooth compression, and send to a short plate/room (0.5-1.5 s decay, 40-80 ms pre-delay). Keep lead vocal centered in mono.",
+      "citation": "MMCSB p.8, p.30, p.55, p.56, p.57"
+    },
+    {
+      "id": "kick-bass",
+      "topic": "Kick & Bass",
+      "tags": ["kick", "bass", "low end", "foundation", "clash", "masking", "sub", "punch"],
+      "symptom": "Kick and bass blur together or low end feels weak/woofy.",
+      "x18Action": "Build Foundation First: peak kick around -5 dBFS, keep kick + bass together near 0 VU (-18 dBFS calibrated). Cut kick 300-400 Hz mud (boost 40-60 Hz for impact); cut bass 150-300 Hz mud. Keep both centered in mono.",
+      "citation": "MMCSB p.51, p.52, p.53, p.57"
+    },
+    {
+      "id": "drums",
+      "topic": "Drums",
+      "tags": ["drums", "snare", "toms", "cymbals", "overhead", "gate", "punch", "crack"],
+      "symptom": "Snare lacks crack, toms ring/box out, or drum kit bleeds muddy rumble.",
+      "x18Action": "Peak kick & snare around -5 dBFS. Dip snare 500-800 Hz for boxiness (boost 150-300 Hz if thin). Use slow-attack compression (10-50 ms) to keep punch. Gate toms/snare with adequate Hold time to prevent chattering. High-pass overheads >250 Hz.",
+      "citation": "MMCSB p.8, p.10, p.26, p.44, p.53, p.57"
+    },
+    {
+      "id": "guitars",
+      "topic": "Guitars",
+      "tags": ["guitar", "acoustic", "electric", "masking", "keys", "pad", "instrumental", "pan"],
+      "symptom": "Guitars or keys fight with the lead vocal for attention in the midrange.",
+      "x18Action": "HPF below 100 Hz so kick/bass keep the low end. Carve 1-3 kHz (or 2-4 kHz on acoustic) to make a pocket for the vocal. Pan supporting guitars and keys left/right while keeping vocal, kick, and bass centered.",
+      "citation": "MMCSB p.14, p.21, p.55, p.57"
+    },
+    {
+      "id": "compression",
+      "topic": "Compression",
+      "tags": ["compression", "compressor", "dyn", "attack", "release", "ratio", "threshold", "glue", "punch"],
+      "symptom": "Unsure how to set X18 Attack, Release, Ratio, and Threshold.",
+      "x18Action": "Use the Compression Quadrant: Slow Attack (10-50 ms) = punchier/natural; Fast Attack = controls spikes/rounder. Fast Release = exciting/dynamic; Slow Release = smooth/glue. Dial in using high ratio (10:1) to hear it, then back off to 1.5-4:1 and match output level.",
+      "citation": "MMCSB p.10, p.24, p.26"
+    },
+    {
+      "id": "reverb-delay",
+      "topic": "Reverb & Delay",
+      "tags": ["reverb", "delay", "fx", "echo", "plate", "hall", "room", "pre-delay", "decay", "wet"],
+      "symptom": "Vocals sound washed out/muddy in reverb, or mix feels flat and dry.",
+      "x18Action": "Ask the 5 Questions (Goal, Style, Placement, Width, Tone) — never use reverb to hide a problem. For forward clarity: 40-80 ms pre-delay, 0.5-1.5 s decay. Always HPF reverb 150-600 Hz and LPF 5-8 kHz. For delay: 60-150 ms slapback or synced 1/8-1/4, 20-40% feedback, high-cut 6-8 kHz.",
+      "citation": "MMCSB p.11, p.12, p.30, p.31, p.34, p.35, p.59"
+    },
+    {
+      "id": "noise-gate",
+      "topic": "Noise Gate",
+      "tags": ["gate", "noise", "bleed", "chatter", "hold", "release", "drums", "mic"],
+      "symptom": "Open mics pick up stage bleed/hum or gate cuts off notes/chatters awkwardly.",
+      "x18Action": "Set Threshold above background bleed but below quiet playing. Use enough Hold time to prevent rapid open/close 'chattering'. Adjust Release so tails die naturally instead of chopping abruptly.",
+      "citation": "MMCSB p.44, p.57"
+    },
+    {
+      "id": "gain-staging",
+      "topic": "Gain Staging",
+      "tags": ["gain", "trim", "headroom", "clip", "clipping", "loud", "quiet", "dbfs", "vu"],
+      "symptom": "Inputs clip unpredictably or mix runs out of headroom before reaching Main LR.",
+      "x18Action": "Tap X18 USB Sends at Input or Pre-EQ. Set loudest kick/snare peaks near -5 dBFS and keep everything else below them with healthy margin. On Main LR, leave 5-6 dB headroom before limiting.",
+      "citation": "MMCSB p.51, p.52, p.77"
+    },
+    {
+      "id": "feedback",
+      "topic": "Feedback / Resonance",
+      "tags": ["feedback", "ring", "ringing", "howl", "resonance", "eq", "sweep", "notch", "monitor"],
+      "symptom": "A specific pitch rings out or feeds back through sanctuary PA / monitors.",
+      "x18Action": "Use narrow surgical cuts (high Q) to tame ringing room/mic resonances without wrecking tone. Sweep cautiously with a narrow bell to pinpoint the frequency, pull down 2-6 dB, and keep unused mics muted.",
+      "citation": "MMCSB p.9, p.21, p.56"
+    },
+    {
+      "id": "foundation-first",
+      "topic": "Foundation First",
+      "tags": ["foundation", "workflow", "start", "order", "volume", "balance", "process"],
+      "symptom": "Where to start when building a live mix from scratch.",
+      "x18Action": "1) Gain stage (-5 dBFS peaks). 2) Build Foundation (kick, snare, bass). 3) Volume-only mix (faders + panning, no plugins yet). 4) Fix consistent problems (rumble, masking) before momentary ones. 5) Enhance the good stuff last.",
+      "citation": "MMCSB p.50, p.51, p.52, p.55, p.56, p.58"
+    },
+    {
+      "id": "limiting",
+      "topic": "Limiting / Headroom",
+      "tags": ["limiter", "limiting", "ceiling", "loudness", "master", "lr", "distortion", "isp"],
+      "symptom": "Main LR distorts on loud choruses or feels squashed/lifeless.",
+      "x18Action": "Put limiting last on Main LR. Set ceiling at -1.0 to -0.3 dBFS to catch inter-sample peaks. Aim for only 2-4 dB of gain reduction on the loudest peaks with Auto Release. If GR stays above 4 dB, lower input levels instead.",
+      "citation": "MMCSB p.40, p.67"
+    }
+  ]
+}
